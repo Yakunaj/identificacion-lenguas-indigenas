@@ -198,6 +198,7 @@ class _PrincipalPaginaState extends State<PrincipalPagina> {
     tiempo = null;
     graboSuficiente = false;
   });
+  Grabacion.enCurso.value = false;
 
   await _grabacionService.detener();
 
@@ -236,6 +237,7 @@ class _PrincipalPaginaState extends State<PrincipalPagina> {
 
           confianza = 0.0;
         });
+        Grabacion.enCurso.value = true;
 
         _iniciarEscuchaStream();
 
@@ -268,57 +270,6 @@ class _PrincipalPaginaState extends State<PrincipalPagina> {
     }
   }
 
-  Future<void> _elegirModelo() async {
-    try {
-      await _clasificador.inicializar();
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("No se pudieron cargar los modelos: $e")));
-      return;
-    }
-    if (!mounted) return;
-
-    final elegido = await showModalBottomSheet<String>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            const ListTile(title: Text('Modelo de clasificación')),
-            for (final modelo in _clasificador.modelosDisponibles)
-              ListTile(
-                selected: modelo.id == _clasificador.modeloActivo?.id,
-                leading: Icon(
-                  modelo.id == _clasificador.modeloActivo?.id
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_unchecked,
-                ),
-                title: Text(modelo.nombre),
-                subtitle: Text(
-                  '${modelo.salida.etiquetas.join(' · ')}  —  '
-                  'entrada: ${modelo.entrada.tipo.name}  —  v${modelo.version}',
-                ),
-                onTap: () => Navigator.pop(context, modelo.id),
-              ),
-          ],
-        ),
-      ),
-    );
-
-    if (elegido == null) return;
-
-    try {
-      await _clasificador.seleccionarModelo(elegido);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("No se pudo cargar el modelo: $e")));
-    }
-  }
-
   @override
   void dispose() {
     _detenerEscuchaStream();
@@ -326,6 +277,18 @@ class _PrincipalPaginaState extends State<PrincipalPagina> {
     _waveformServicio.dispose();
 
     _grabacionService.liberar();
+
+    if (grabando) {
+      // La página se cerró a media grabación. Se detiene el grabador nativo,
+      // porque si sigue activo Kotlin ignora el siguiente "start" y el botón
+      // de grabar deja de responder. Ajustes se vuelve a habilitar en el
+      // siguiente cuadro, porque durante dispose el árbol no se puede
+      // redibujar.
+      unawaited(_grabacionService.detener());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => Grabacion.enCurso.value = false,
+      );
+    }
 
     super.dispose();
   }
@@ -341,13 +304,6 @@ class _PrincipalPaginaState extends State<PrincipalPagina> {
         elevation: 0,
         backgroundColor: Colors.transparent,
         centerTitle: true,
-        actions: [
-          IconButton(
-            tooltip: 'Elegir modelo',
-            icon: const Icon(Icons.tune),
-            onPressed: grabando ? null : _elegirModelo,
-          ),
-        ],
       ),
 
       body: Stack(

@@ -12,7 +12,7 @@ La app está hecha en dos partes que trabajan juntas, la interfaz y la lógica d
 
 ## Cómo se usa
 
-Para compilarla hace falta Flutter con su SDK de Android y un teléfono Android 7.0 o más nuevo, que corresponde al `minSdk 24`, se descargan las dependencias con `flutter pub get`, se conecta el teléfono con la depuración USB activa y se ejecuta `flutter run`, y las pruebas automáticas se corren con `flutter test`. La primera vez que se presiona el botón de grabar la app pide el permiso del micrófono, sin el cual no puede grabar, y el de ubicación, que es opcional porque si se niega las grabaciones se guardan igual pero sin coordenadas. Solo funciona en Android, ya que la parte nativa no existe para iOS.
+Para compilarla hace falta Flutter 3.38 o más nuevo, que trae el Dart 3.10.8 que pide `pubspec.yaml`, con su SDK de Android y un teléfono Android 7.0 o más nuevo, que corresponde al `minSdk 24`, se descargan las dependencias con `flutter pub get`, se conecta el teléfono con la depuración USB activa y se ejecuta `flutter run`, y las pruebas automáticas se corren con `flutter test`. La primera vez que se presiona el botón de grabar la app pide el permiso del micrófono, sin el cual no puede grabar, y el de ubicación, que es opcional porque si se niega las grabaciones se guardan igual pero sin coordenadas. Solo funciona en Android, ya que la parte nativa no existe para iOS.
 
 ## Parte 1 · Flutter, la interfaz y la clasificación
 
@@ -28,11 +28,11 @@ Se modifica como cualquier proyecto de Flutter y los cambios se ven con la recar
 
 #### Qué hace
 
-`barra_navegacion_widget.dart` arma la barra inferior con dos pestañas, Principal y Audios. `principal_pagina.dart` es la pantalla de grabación, muestra la onda de la voz con `waveform_construccion_widget.dart`, el idioma detectado con su confianza y el botón de `boton_grabacion_widget.dart`, que cambia de micrófono a detener y tiene alrededor un anillo que se llena durante el minuto máximo de grabación, y en la esquina tiene el botón ⚙ para elegir el modelo. `audios_pagina.dart` muestra la lista de grabaciones de `lista_audios_widget.dart`, con el tamaño de cada una, un botón para reproducirla y un menú para analizarla o eliminarla, y al analizar abre `resultados_pagina.dart`, con el resultado general arriba y el de cada fragmento debajo. Los colores, blanco, dorado y azul, están en `tema_color_estructura.dart` y siguen el modo claro u oscuro del teléfono.
+`barra_navegacion_widget.dart` arma la barra inferior con tres pestañas, Principal, Audios y Ajustes, y desactiva Ajustes mientras se graba para que no se cambie de modelo a media grabación. La pantalla principal se queda viva al cambiar de pestaña, así que una grabación sigue, se detiene sola al minuto y se guarda aunque se esté viendo Audios. `principal_pagina.dart` es la pantalla de grabación, muestra la onda de la voz con `waveform_construccion_widget.dart`, el idioma detectado con su confianza y el botón de `boton_grabacion_widget.dart`, que cambia de micrófono a detener y tiene alrededor un anillo que se llena durante el minuto máximo de grabación. `audios_pagina.dart` muestra la lista de grabaciones de `lista_audios_widget.dart`, con el tamaño de cada una, un botón para reproducirla y un menú para analizarla o eliminarla, y al analizar abre `resultados_pagina.dart`, con el resultado general arriba y el de cada fragmento debajo. `ajustes_pagina.dart` tiene la sección Depuración con el selector del modelo de clasificación, que muestra los modelos de `modelos_disponibles_estructura.dart` con sus idiomas, su tipo de entrada y su versión, marca el que está activo y carga el que se toque. Los colores, blanco, dorado y azul, están en `tema_color_estructura.dart` y siguen el modo claro u oscuro del teléfono.
 
 #### Cómo se usa
 
-Cada pantalla es un widget independiente, así que para cambiar cómo se ve una parte se edita su archivo, y para agregar una pestaña nueva se añade su página a la lista `_paginas` y su botón a `destinations` en `barra_navegacion_widget.dart`.
+Cada pantalla es un widget independiente, así que para cambiar cómo se ve una parte se edita su archivo, y para agregar una pestaña nueva se añade su página a la lista `_otrasPaginas` y su botón a `destinations` en `barra_navegacion_widget.dart`, en el mismo orden.
 
 ### La comunicación con Kotlin, `grabacion_servicio.dart`
 
@@ -62,7 +62,7 @@ Para agregar un modelo se copia su `.tflite` a `lib/modelos/` y se declara en `m
 
 #### Cómo se usa
 
-La pantalla principal se encarga de todo al detener la grabación, así que solo hace falta tocar estos archivos para cambiar qué se guarda, y si se agrega una columna hay que subir `version` en `GrabacionesDb` y escribir la migración en `onUpgrade` para no perder los datos de quienes ya tienen la app instalada. Las pruebas de la base de datos están en `test/sqlite_test.dart` y las de los modelos en `test/modelos_test.dart`.
+La pantalla principal se encarga de todo al detener la grabación, así que solo hace falta tocar estos archivos para cambiar qué se guarda, y si se agrega una columna hay que subir `version` en `GrabacionesDb` y escribir la migración en `onUpgrade` para no perder los datos de quienes ya tienen la app instalada. Las pruebas de la base de datos están en `test/sqlite_test.dart`, las de los modelos en `test/modelos_test.dart` y las de la pestaña de Ajustes en `test/ajustes_test.dart`.
 
 ## Parte 2 · Kotlin, la grabación y el procesamiento de audio
 
@@ -118,18 +118,32 @@ No hace falta llamarlo a mano porque Flutter lo pide por el canal con los parám
 
 ### Qué son
 
-`Entrenamiento` tiene todo lo necesario para entrenar el modelo que usa la app, los scripts que preparan el audio, el generador de espectrogramas en Kotlin, el script de entrenamiento, los notebooks de evaluación y una guía que lleva el proceso paso a paso, y `Modulos no usados` guarda versiones anteriores de la app, pantallas, servicios y scripts que ya no se usan pero se conservan como referencia.
+`Entrenamiento` tiene todo lo necesario para entrenar el modelo que usa la app, los scripts que preparan el audio, el generador de espectrogramas en Kotlin, el script de entrenamiento, los notebooks de evaluación y una guía que lleva el proceso paso a paso, y `Modulos no usados` guarda versiones anteriores de la app, pantallas, servicios y scripts que ya no se usan pero se conservan como referencia. `Manuales` tiene el manual técnico y el manual de usuario de la app en Word.
 
 ### Cómo se usan
 
-Para entrenar un modelo nuevo se empieza por el `README.md` de `Entrenamiento`, que explica el orden de los scripts, y el `.tflite` que resulte se copia a `lib/modelos/` como indica `MODELOS.md`. Los modelos en formato `.keras` y los archivos `.zip` no se suben al repositorio por su tamaño, así que solo existen en la computadora donde se entrenaron, y ninguna de las dos carpetas forma parte de la app, por eso el análisis de Flutter las ignora.
+Para entrenar un modelo nuevo se empieza por el `README.md` de `Entrenamiento`, que explica el orden de los scripts, y el `.tflite` que resulte se copia a `lib/modelos/` como indica `MODELOS.md`. Los modelos en formato `.keras` y los archivos `.zip` no se suben al repositorio por su tamaño, así que solo existen en la computadora donde se entrenaron, y ninguna de las dos carpetas forma parte de la app, por eso el análisis de Flutter las ignora. Los manuales se abren con Word y conviene actualizarlos cada vez que cambie la app, como explica el `README.md` de `Manuales`.
 
 ## Extras, los apoyos para el desarrollo posterior
 
 ### Qué hace
 
 En la carpeta `Extras` están los archivos y los enlaces necesarios para apoyarse en el desarrollo posterior de la aplicación, el material de consulta que no forma parte del código pero que ayuda a entender el proyecto y a seguir ampliándolo.
+Antes de hacer cambios grandes en la app conviene revisar esa carpeta, y cada archivo o enlace nuevo que sirva para el desarrollo se agrega ahí, con los enlaces anotados en su `README.md` junto a una frase que explique para qué sirve cada uno.
 
-### Cómo se usa
+## Encargado actual
+### Iván Augusto Pérez Saldívar
+### Metodos de contacto:
+Correo institucional: a19201066@alumnos.uady.mx
+Correo personal:ivanroyal1808@gmail.com
+Número: 9991177510 (Contactarse por Whatsapp de preferencia)
+
+## Encargado anterior
+### Iván Augusto Pérez Saldívar
+### Metodos de contacto:
+Correo institucional: a19201066@alumnos.uady.mx
+Correo personal:ivanroyal1808@gmail.com
+Número: 9991177510 (Contactarse por Whatsapp de preferencia)
+
 
 Antes de hacer cambios grandes en la app conviene revisar esa carpeta, y cada archivo o enlace nuevo que sirva para el desarrollo se agrega ahí, con los enlaces anotados en su `README.md` junto a una frase que explique para qué sirve cada uno.

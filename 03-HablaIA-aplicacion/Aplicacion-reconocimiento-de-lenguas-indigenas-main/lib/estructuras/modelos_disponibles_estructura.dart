@@ -5,7 +5,7 @@ import 'modelo_configuracion_estructura.dart';
 /// Para agregar un modelo:
 ///   1. copia el .tflite a `lib/modelos/`,
 ///   2. agrega aquí su [ConfiguracionModelo].
-/// El usuario lo elige con el botón ⚙ de la pantalla principal.
+/// El usuario lo elige en la pestaña Ajustes, sección Depuración.
 ///
 /// Ejemplos de otros tipos:
 ///

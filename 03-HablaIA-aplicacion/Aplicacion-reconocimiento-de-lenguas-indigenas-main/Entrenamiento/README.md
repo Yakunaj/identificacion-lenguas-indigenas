@@ -10,7 +10,7 @@ Convierte grabaciones de voz en un modelo listo para el teléfono, primero limpi
 
 ## Cómo se usa
 
-Lo más sencillo es abrir `Guia_pipeline_entrenamiento.ipynb`, que lleva todo el proceso paso a paso desde una sola configuración, aunque cada script también se puede correr por su cuenta en este orden, `PreparadorAudios.py`, `hacer16000.py`, el programa de Kotlin en `untitled/`, `entrenador.py` y al final `Untitled1_corregido.ipynb`. Hace falta Python 3.10, 3.11 o 3.12 con TensorFlow, NumPy, SciPy, Pillow, pydub, scikit-learn, pandas, openpyxl y matplotlib, y para la parte de Kotlin el JDK 23 con IntelliJ IDEA. Los audios no están en la carpeta, hay que ponerlos con una subcarpeta por idioma, como `audios_originales/español` y `audios_originales/maya`, porque el nombre de cada subcarpeta se vuelve la etiqueta y el orden alfabético decide su número, `español` el 0 y `maya` el 1.
+Lo más sencillo es abrir `Guia_pipeline_entrenamiento.ipynb`, que lleva todo el proceso paso a paso desde una sola configuración, aunque cada script también se puede correr por su cuenta en este orden, `PreparadorAudios.py`, `hacer16000.py`, el programa de Kotlin en `espectograma/`, `entrenador.py` y al final `eval.ipynb`. Hace falta Python 3.10, 3.11 o 3.12 con TensorFlow, NumPy, SciPy, Pillow, pydub, scikit-learn, pandas, openpyxl y matplotlib, y para la parte de Kotlin el JDK 23 con IntelliJ IDEA. Los audios no están en la carpeta, hay que ponerlos con una subcarpeta por idioma, como `audios_originales/español` y `audios_originales/maya`, porque el nombre de cada subcarpeta se vuelve la etiqueta y el orden alfabético decide su número, `español` el 0 y `maya` el 1.
 
 ## Audios uniformes, la regla para obtener buenos resultados
 
@@ -62,7 +62,7 @@ Reparte los espectrogramas en 80 % para entrenar, 10 % para validar y 10 % para 
 
 Se corre `python entrenador.py` en esta carpeta, lee las imágenes de `espectrogramas/` y crea `dataset_split/`, que borra y vuelve a crear en cada corrida, junto con `modelo_maya_español.keras` y `modelo_maya_español.tflite`, que conviene renombrar sin la ñ porque así los busca la evaluación.
 
-### `Untitled1_corregido.ipynb`, evaluar el modelo
+### `eval.ipynb`, evaluar el modelo
 
 #### Qué hace
 
@@ -96,11 +96,11 @@ Se abre desde esta carpeta, se ajustan las rutas de la sección de configuració
 
 ### Qué hace
 
-Es el proyecto de la carpeta `untitled/`, que convierte cada clip en la imagen de su espectrograma con el mismo cálculo, los mismos valores y los mismos colores que usa la app en `GeneradorEspectrograma.kt`, porque si las imágenes del entrenamiento y las del teléfono no salieran iguales el modelo se equivocaría más.
+Es el proyecto de la carpeta `espectograma/`, que convierte cada clip en la imagen de su espectrograma con el mismo cálculo, los mismos valores y los mismos colores que usa la app en `GeneradorEspectrograma.kt`, porque si las imágenes del entrenamiento y las del teléfono no salieran iguales el modelo se equivocaría más.
 
 ### Cómo se usa
 
-Se abre `untitled/` en IntelliJ IDEA con el JDK 23 y se ejecuta la función `main()` de `Main.kt`, sin cambiar nada si los clips están en `entrenamiento/`.
+Se abre `espectograma/` en IntelliJ IDEA con el JDK 23 y se ejecuta la función `main()` de `Main.kt`, sin cambiar nada si los clips están en `entrenamiento/`.
 
 ### `Main.kt`, recorrer las carpetas
 
@@ -110,7 +110,7 @@ Busca los WAV de cada subcarpeta de idioma y guarda su espectrograma como PNG en
 
 #### Cómo se usa
 
-`CARPETA_ENTRADA` apunta a `entrenamiento/`, donde deja los clips `hacer16000.py`, y `CARPETA_SALIDA` a `espectrogramas/`, donde los busca `entrenador.py`, las dos relativas a `untitled/`, que es desde donde IntelliJ ejecuta el proyecto, así que funcionan en cualquier computadora sin cambiarlas, y al empezar el programa muestra la ruta completa de cada una para confirmar que son las correctas.
+`CARPETA_ENTRADA` apunta a `entrenamiento/`, donde deja los clips `hacer16000.py`, y `CARPETA_SALIDA` a `espectrogramas/`, donde los busca `entrenador.py`, las dos relativas a `espectograma/`, que es desde donde IntelliJ ejecuta el proyecto, así que funcionan en cualquier computadora sin cambiarlas, y al empezar el programa muestra la ruta completa de cada una para confirmar que son las correctas.
 
 ### `MelSpectogramGenerator.kt`, dibujar el espectrograma
 

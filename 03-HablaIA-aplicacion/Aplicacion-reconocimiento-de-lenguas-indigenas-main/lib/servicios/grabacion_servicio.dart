@@ -10,6 +10,11 @@ class Grabacion {
   static const EventChannel _eventChannel =
       EventChannel('com.hablaia/stream');
 
+  /// Si hay una grabación en curso. La barra inferior lo escucha para
+  /// desactivar la pestaña de Ajustes y que no se cambie de modelo a media
+  /// grabación.
+  static final ValueNotifier<bool> enCurso = ValueNotifier(false);
+
   Stream<dynamic> get results =>
       _eventChannel.receiveBroadcastStream();
 

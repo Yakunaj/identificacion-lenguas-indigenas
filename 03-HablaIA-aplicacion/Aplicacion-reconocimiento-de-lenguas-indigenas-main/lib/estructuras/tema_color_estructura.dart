@@ -17,6 +17,9 @@ class TemaColorEstructura {
         backgroundColor: colorScheme.secondary.withAlpha(150),
         indicatorColor: colorScheme.secondary,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return TextStyle(color: colorScheme.tertiary.withAlpha(70));
+          }
           if (states.contains(WidgetState.selected)) {
             return TextStyle(
               color: colorScheme.tertiary,
@@ -26,6 +29,9 @@ class TemaColorEstructura {
           return TextStyle(color: colorScheme.tertiary);
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return IconThemeData(color: colorScheme.tertiary.withAlpha(70));
+          }
           if (states.contains(WidgetState.selected)) {
             return IconThemeData(color: colorScheme.tertiary);
           }
