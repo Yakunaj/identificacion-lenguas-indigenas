@@ -1,2 +1,2 @@
-*.keras filter=lfs diff=lfs merge=lfs -text
-*.pth filter=lfs diff=lfs merge=lfs -text
+02-clasificacion-maya-espanol+aumento-de-datos/**/*.keras filter=lfs diff=lfs merge=lfs -text
+02-clasificacion-maya-espanol+aumento-de-datos/**/*.pth filter=lfs diff=lfs merge=lfs -text
